@@ -37,6 +37,22 @@ MonoBehaviour:
       icon: 
       hasColor: 1
       color: {r: 0.4550001, g: 0.25024998, b: 0.65975, a: 1}
+    - globalObjectIdString: GlobalObjectId_V1-1-df6000700a6596b42946c50ecb7022b4-9043499180695499715-0
+      icon: 
+      hasColor: 1
+      color: {r: 0.1925, g: 0.50750005, b: 0.5075, a: 1}
+    - globalObjectIdString: GlobalObjectId_V1-1-df6000700a6596b42946c50ecb7022b4-924998060-0
+      icon: d_AvatarMask On Icon
+      hasColor: 1
+      color: {r: 0.7283019, g: 0.46438712, b: 0, a: 1}
+    - globalObjectIdString: GlobalObjectId_V1-1-df6000700a6596b42946c50ecb7022b4-507998186-0
+      icon: 
+      hasColor: 1
+      color: {r: 0.53287494, g: 0.20212498, b: 0.4501876, a: 1}
+    - globalObjectIdString: GlobalObjectId_V1-1-df6000700a6596b42946c50ecb7022b4-1691184595-0
+      icon: d_AvatarMask On Icon
+      hasColor: 1
+      color: {r: 0.34999996, g: 0.5075, b: 0.1925, a: 1}
   <disableFavorites>k__BackingField: 0
   <FavoriteClickToInspect>k__BackingField: 0
   <saveFavoritesToProjectConfig>k__BackingField: 0
