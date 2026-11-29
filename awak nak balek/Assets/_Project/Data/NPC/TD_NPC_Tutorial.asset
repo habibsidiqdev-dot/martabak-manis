@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b32718a15d73894478b662a8803d4725, type: 3}
+  m_Name: TD_NPC_Tutorial
+  m_EditorClassIdentifier: 
+  npcName: Toutorial
+  maxTurns: 5
+  targetResonance: 10
+  clueChance: 1
+  moodPool:
+  - mood: 0
+    min: 3
+    max: 3
+  - mood: 1
+    min: 1
+    max: 2
+  - mood: 2
+    min: 0
+    max: 0
+  - mood: 3
+    min: -2
+    max: -2
+  requiredItems: []
+  lockedDialogue: Apakah kamu bisa ambil dulu item disana? ambil dengan E
+  rewardItems: []
+  introDescription: 'Dalam permainan ini, kamu harus menebak jawaban yang benar dengan
+    memilih salah satu dari 4 pilihan di atas: Pengamatan, Pengetahuan, Tindakan,
+    dan Diam! Cobalah untuk mendapatkan kepercayaan mereka.'
+  introDialogue: 'aku Toutorial! aku akan memandu mu dalam permainan ini! '
+  winDialogue: Selesai! Kamu sudah siap. Kembali ke menu utama kalau kamu sudah siap
+  loseDialogue: Ayo kita coba lagi, ya?
+  noClueText: Terkadang, orang-orang yang kamu temui tidak akan memberikan petunjuk
+    apa pun yang terlihat. Waspadalah pada momen-momen seperti itu
+  hints:
+  - approach: 0
+    likeLines:
+    - Aku akan respons positif jika kamu Observasi
+    rejectLines:
+    - Aku akan respons negatif jika kamu Observasi
+  - approach: 1
+    likeLines:
+    - Aku akan respons positif jika kamu Pengetahuan
+    rejectLines:
+    - Aku akan respons negatif jika kamu Pengetahuan
+  - approach: 2
+    likeLines:
+    - Aku akan respons positif jika kamu Aksi
+    rejectLines:
+    - Aku akan respons negatif jika kamu Aksi
+  - approach: 3
+    likeLines:
+    - Aku akan respons positif jika kamu Hening
+    rejectLines:
+    - Aku akan respons negatif jika kamu Hening
+  approachReactions:
+  - approach: 0
+    veryLikeLines:
+    - Aku sangat menyukai observasi mu
+    likeLines:
+    - Aku menyukai observasi mu
+    neutralLines:
+    - Aku tidak yakin suka atau tidak dengan observasi mu
+    rejectLines:
+    - Aku tidak suka observasi mu
+  - approach: 1
+    veryLikeLines:
+    - 'Aku sangat menyukai Pengetahuan mu '
+    likeLines:
+    - Aku menyukai Pengetahuan mu
+    neutralLines:
+    - Aku tidak yakin suka atau tidak dengan Pengetahuan mu
+    rejectLines:
+    - Aku tidak suka Pengetahuan mu
+  - approach: 2
+    veryLikeLines:
+    - 'Aku sangat menyukai Aksi  mu '
+    likeLines:
+    - Aku menyukai Aksi mu
+    neutralLines:
+    - Aku tidak yakin suka atau tidak dengan Aksi mu
+    rejectLines:
+    - Aku tidak suka Aksi mu
+  - approach: 3
+    veryLikeLines:
+    - Aku sangat menyukai Keheninganmu
+    likeLines:
+    - Aku menyukai Keheningan mu
+    neutralLines:
+    - Aku tidak yakin suka atau tidak dengan Keheningan mu
+    rejectLines:
+    - Aku tidak suka keheningan mu
