@@ -27,7 +27,37 @@ public class WorldSpaceSpriteLookAt : MonoBehaviour
 
     void LateUpdate()
     {
-        if (target == null) return;
+        if (!TryGetTargetRotation(out Quaternion targetRotation)) return;
+
+        // Melakukan interpolasi rotasi secara halus dan cepat
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRotation,
+            smoothSpeed * Time.deltaTime
+        );
+    }
+
+    /// <summary>
+    /// Ganti target menghadap saat runtime (mis. ke titik kamera cutscene). snap = true memutar sprite
+    /// langsung ke arah target di frame ini, tanpa interpolasi (dipakai saat layar sedang hitam).
+    /// </summary>
+    public void SetTarget(Transform newTarget, bool snap = false)
+    {
+        target = newTarget;
+        if (snap) SnapToTarget();
+    }
+
+    /// <summary>Putar sprite seketika ke arah target.</summary>
+    public void SnapToTarget()
+    {
+        if (TryGetTargetRotation(out Quaternion targetRotation))
+            transform.rotation = targetRotation;
+    }
+
+    private bool TryGetTargetRotation(out Quaternion rotation)
+    {
+        rotation = transform.rotation;
+        if (target == null) return false;
 
         Vector3 targetPosition = target.position;
 
@@ -44,17 +74,9 @@ public class WorldSpaceSpriteLookAt : MonoBehaviour
         }
 
         // Mencegah error jika jarak terlalu dekat (hampir 0)
-        if (direction.sqrMagnitude > 0.001f)
-        {
-            // Menghitung rotasi tujuan
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
+        if (direction.sqrMagnitude <= 0.001f) return false;
 
-            // Melakukan interpolasi rotasi secara halus dan cepat
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation, 
-                targetRotation, 
-                smoothSpeed * Time.deltaTime
-            );
-        }
+        rotation = Quaternion.LookRotation(direction);
+        return true;
     }
 }

@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: Surat Jalan
   description: surat izin untuk pergi atas tugas khusus dari sang pelukis. Beri ke
     Concierge
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4f60945b3ffa59149a8ea56fae10757b, type: 3}

@@ -7,16 +7,16 @@ namespace SusSystem
     /// <summary>
     /// Sus system GLOBAL: satu bar yang dipakai semua NPC. Pasang SATU saja di scene
     /// (mis. GameObject kosong "SusSystem"). Setiap NPC yang gagal dipercaya menambah 1 bar.
-    /// Saat bar penuh (mis. 4/4), 'On Maxed' dipanggil: sambungkan ke EndingScreen > Show
-    /// (buat satu EndingScreen khusus game over, judul/pesan sendiri).
+    /// Saat bar penuh (mis. 4/4), 'On Maxed' dipanggil: sambungkan ke EndingSequence > PlayGameOver
+    /// (otomatis lewat Tools > Ending > Bangun Urutan Ending...).
     ///
-    /// Sus permanen: tidak ada cara menurunkannya. Muat ulang scene (tombol "Main lagi") = sus mulai dari 0.
+    /// Sus permanen: tidak ada cara menurunkannya. Muat ulang scene = sus mulai dari 0.
     /// </summary>
     public class SusManager : MonoBehaviour
     {
         [SerializeField, Min(1)] private int maxBars = 4;
 
-        [Tooltip("Dipanggil sekali saat bar penuh. Sambungkan ke EndingScreen > Show untuk layar game over.")]
+        [Tooltip("Dipanggil sekali saat bar penuh. Sambungkan ke EndingSequence > PlayGameOver.")]
         [SerializeField] private UnityEvent onMaxed;
 
         private SusTracker _tracker;
@@ -53,7 +53,7 @@ namespace SusSystem
         {
             if (Instance == this && onMaxed.GetPersistentEventCount() == 0)
                 Debug.LogWarning($"{name}: 'On Maxed' kosong. Saat bar penuh tidak akan ada game over " +
-                                 "(sambungkan ke EndingScreen > Show).", this);
+                                 "(sambungkan ke EndingSequence > PlayGameOver).", this);
         }
 
         private void OnDestroy()

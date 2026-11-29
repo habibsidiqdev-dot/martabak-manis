@@ -15,4 +15,4 @@ MonoBehaviour:
   id: 
   displayName: Pena Perak
   description: Sebuah pena perak premium milik seseorang berkepala "premium'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 17c3496efa124724d85c9ede59026099, type: 3}

@@ -214,6 +214,7 @@ namespace TrustSystem
             resultPanel.SetActive(true);
             resultLabel.text = message;
             retryButton.gameObject.SetActive(!won);   // coba lagi hanya kalau kalah
+            AudioSystem.TrustResultSound.Play(won);
         }
 
         public void HideResult()

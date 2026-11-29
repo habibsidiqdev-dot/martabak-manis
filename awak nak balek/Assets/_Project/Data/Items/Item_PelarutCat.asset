@@ -15,4 +15,4 @@ MonoBehaviour:
   id: 
   displayName: Pelarut Cat
   description: Pelarut cat untuk lukisan yang berantakan.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ca7cadbf98c67914b85eb47306633a60, type: 3}

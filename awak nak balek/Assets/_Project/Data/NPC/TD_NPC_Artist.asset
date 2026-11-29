@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   npcName: Artist (Elise)
   maxTurns: 4
-  targetResonance: 8
-  clueChance: 0.35
+  targetResonance: 6
+  clueChance: 0.45
   moodPool:
   - mood: 0
     min: 3

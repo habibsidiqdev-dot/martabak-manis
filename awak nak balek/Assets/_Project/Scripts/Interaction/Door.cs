@@ -85,6 +85,15 @@ public class Door : MonoBehaviour, IInteractable
     private Bounds _closedBounds;
     private bool _hasBounds;
 
+    // Selama pintu berputar, tabrakan pintu dengan pemain dimatikan. CharacterController tidak bisa didorong
+    // pintu yang digerakkan lewat transform: kalau kapsulnya tertimpa, ia akan dilontarkan atau "teleport" keluar.
+    // Tabrakan dihidupkan lagi setelah pintu berhenti DAN pemain sudah tidak menumpuk pintu.
+    private CharacterController _player;
+    private bool _playerSearched;
+    private bool _ignoringPlayer;
+    private Collider[] _colliders;
+    private readonly Collider[] _overlaps = new Collider[32];
+
     public bool IsOpen => _isOpen;
     public bool IsLocked => !_unlocked && HasRequirement();
 
@@ -92,6 +101,9 @@ public class Door : MonoBehaviour, IInteractable
 
     private void OnDisable()
     {
+        // Jangan tinggalkan pemain dalam keadaan "menembus" pintu ini.
+        if (_ignoringPlayer) SetPlayerCollision(true);
+
         // Coroutine ikut berhenti saat dimatikan; selesaikan geraknya supaya pintu tidak macet di tengah jalan.
         if (_moving)
         {
@@ -123,6 +135,9 @@ public class Door : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor)
     {
         if (!CanInteract) return;
+
+        if (interactor != null && interactor.TryGetComponent(out CharacterController controller))
+            _player = controller;
 
         // Pintu terbuka (hanya bisa sampai sini kalau Can Close dicentang): tutup
         if (_isOpen)
@@ -210,6 +225,7 @@ public class Door : MonoBehaviour, IInteractable
     {
         float from = _angle;
         _moving = true;
+        SetPlayerCollision(false);
 
         for (float t = 0f; t < openDuration; t += Time.deltaTime)
         {
@@ -222,7 +238,70 @@ public class Door : MonoBehaviour, IInteractable
         ApplyAngle();
 
         _moving = false;
+
+        // Pintu sudah berhenti (bisa diinteraksi lagi), tapi tabrakan baru kembali kalau pemain sudah keluar dari pintu.
+        CharacterController player = ResolvePlayer();
+        while (_ignoringPlayer && player != null && player.enabled && OverlapsDoor(player))
+            yield return null;
+
+        SetPlayerCollision(true);
         _routine = null;
+    }
+
+    // collide = false: pemain dan pintu saling menembus. true: tabrakan normal.
+    private void SetPlayerCollision(bool collide)
+    {
+        if (collide != _ignoringPlayer) return;   // sudah dalam keadaan yang diminta
+
+        CharacterController player = ResolvePlayer();
+        if (player == null)
+        {
+            _ignoringPlayer = false;
+            return;
+        }
+
+        if (_colliders == null) _colliders = GetComponentsInChildren<Collider>();
+
+        for (int i = 0; i < _colliders.Length; i++)
+        {
+            if (_colliders[i] != null) Physics.IgnoreCollision(player, _colliders[i], !collide);
+        }
+
+        _ignoringPlayer = !collide;
+    }
+
+    // Kapsul pemain (dibesarkan sedikit di atas skin width) menumpuk salah satu collider pintu ini?
+    private bool OverlapsDoor(CharacterController player)
+    {
+        Transform t = player.transform;
+        Vector3 scale = t.lossyScale;
+
+        float radius = player.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z)) + 0.05f;
+        float height = Mathf.Max(player.height * Mathf.Abs(scale.y), radius * 2f);
+        Vector3 center = t.TransformPoint(player.center);
+
+        Vector3 offset = Vector3.up * (height * 0.5f - radius);
+        int count = Physics.OverlapCapsuleNonAlloc(center + offset, center - offset, radius,
+            _overlaps, ~0, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider hit = _overlaps[i];
+            if (hit != null && hit.transform.IsChildOf(transform)) return true;
+        }
+
+        return false;
+    }
+
+    private CharacterController ResolvePlayer()
+    {
+        if (_player != null) return _player;
+        if (_playerSearched) return null;
+
+        _playerSearched = true;
+        PlayerMovement movement = FindFirstObjectByType<PlayerMovement>();
+        if (movement != null) movement.TryGetComponent(out _player);
+        return _player;
     }
 
     private void EnsurePose()

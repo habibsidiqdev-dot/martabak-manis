@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   npcName: Concierge (Sebastian)
   maxTurns: 5
-  targetResonance: 9
-  clueChance: 0.2
+  targetResonance: 8
+  clueChance: 0.35
   moodPool:
   - mood: 0
     min: 3

@@ -46,6 +46,7 @@ namespace TrustSystem
         private PlayerInventory _inventory;
         private PlayerInteractor _player;
         private PlayerCameraFocus _cameraFocus;
+        private TrustNpcFeedback _feedback;
         private bool _active;
         private bool _resolving;
         private bool _won;
@@ -121,6 +122,7 @@ namespace TrustSystem
             _inventory = interactor.GetComponent<PlayerInventory>();   // null = pemain tidak punya item
             _player = interactor.GetComponent<PlayerInteractor>();     // null = tanpa pesan di layar
             _cameraFocus = interactor.GetComponent<PlayerCameraFocus>();   // null = kamera tidak bergerak
+            _feedback = GetComponent<TrustNpcFeedback>();
 
             if (!TryUnlock()) return;
 
@@ -256,6 +258,7 @@ namespace TrustSystem
             _resolving = true;
             _view.SetInputEnabled(false);
             RefreshStatus();
+            if (_feedback != null) _feedback.Play(result.Mood);
 
             string reaction = data.GetReaction(
                 result.Approach,
@@ -264,7 +267,7 @@ namespace TrustSystem
             // Kategori reaksi kosong: tampilkan "..." supaya deskripsi/dialogue pembuka tidak tertinggal di kotak.
             _view.SetDialogue(string.IsNullOrEmpty(reaction) ? "..." : reaction);
 
-            string feedback = $"Kamu memilih {result.Approach.Label()}.   Resonansi {result.Delta.ToString("+0;-0;0")}";
+            string feedback = $"Kamu memilih {result.Approach.Label()}.";
             _view.SetDescription("<i>" + feedback + "</i>");   // tetap miring seperti petunjuk
 
             yield return new WaitForSeconds(resultDelay);
@@ -328,6 +331,30 @@ namespace TrustSystem
             if (!won) return;
 
             onTrustWon.Invoke();
+        }
+
+        /// <summary>
+        /// Hentikan encounter yang sedang berjalan SEKETIKA, tanpa membuka input pemain: UI encounter ditutup dan
+        /// kamera dilepas, tapi gameplay tetap terkunci. Dipakai urutan ending (EndingSequence), mis. saat sus penuh
+        /// di tengah encounter. Tidak melakukan apa-apa kalau tidak ada encounter aktif.
+        /// </summary>
+        public void AbortEncounter()
+        {
+            if (!_active) return;
+
+            StopAllCoroutines();
+            _resolving = false;
+
+            if (ui != null && _view != null)
+            {
+                _view.ApproachChosen -= OnApproachChosen;
+                _view.RetryClicked -= OnRetry;
+                _view.CloseClicked -= OnClose;
+                _view.Hide();
+            }
+
+            _active = false;
+            if (_cameraFocus != null) _cameraFocus.ReleaseImmediate();
         }
 
         private void OnDisable() => Cleanup();

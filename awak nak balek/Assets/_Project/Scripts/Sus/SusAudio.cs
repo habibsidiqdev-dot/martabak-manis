@@ -1,30 +1,57 @@
+using System;
 using UnityEngine;
 using UnityEngine.Audio;
 
 namespace SusSystem
 {
     /// <summary>
-    /// Feedback audio untuk sus system. Pasang di objek mana pun (mis. sama dengan SusManager).
-    /// Tidak perlu sambung UnityEvent: script ini langsung mendengarkan SusManager.Changed,
-    /// sama seperti SusHud.
+    /// Feedback audio untuk sus system. Langsung mendengarkan SusManager.Changed (seperti SusHud),
+    /// jadi tidak perlu menyambung UnityEvent.
     ///
-    /// Karena sus hanya bisa naik, audio dibuat seperti "ratchet": tiap bar menambah lapisan baru
-    /// yang tidak pernah hilang sampai scene dimuat ulang.
+    /// Sus hanya bisa naik, jadi audionya dibuat seperti "ratchet": tiap bar menambah lapisan baru
+    /// yang tidak hilang lagi sampai scene dimuat ulang.
+    ///   1) Stinger  : suara pendek sekali bunyi tiap sus naik (dan satu lagi saat penuh).
+    ///   2) Layers   : loop (detak jantung, bisikan) yang volumenya naik per bar.
+    ///   3) Muffle   : ambience dan musik makin teredam (low-pass) dan pelan saat sus naik.
     ///
-    /// Isi array di Inspector, index = jumlah bar terisi (0..Max). Contoh untuk Max Bars = 4:
-    ///   Heartbeat Volume  = 0, 0, .35, .8, 0
-    ///   Heartbeat Pitch   = 1, 1, 1, 1.25, 1
-    ///   Whisper Volume    = 0, .10, .30, .45, 0
-    /// Index terakhir (4/4) sengaja 0: semua lapisan dipotong, lalu stinger "maxed" berbunyi.
-    /// Kalau array lebih pendek dari Max + 1, nilai terakhir dipakai untuk bar berikutnya.
+    /// Semua array diindeks dengan JUMLAH BAR TERISI: index 0 = 0 bar, index 1 = 1 bar, dst sampai Max.
+    /// Kalau array lebih pendek, nilai terakhir dipakai. Normalnya diisi otomatis oleh
+    /// Tools > Audio > Pasang Audio Game.
     /// </summary>
     public class SusAudio : MonoBehaviour
     {
+        [Serializable]
+        public class Layer
+        {
+            public string name = "Layer";
+
+            [Tooltip("AudioSource dengan klip loop. Play On Awake dimatikan, volume awal 0.")]
+            public AudioSource source;
+
+            [Tooltip("Volume per jumlah bar terisi. Saat bar penuh semua layer dipaksa 0.")]
+            public float[] volumeByLevel;
+
+            [Tooltip("Pitch per jumlah bar terisi. Kosong = pitch 1.")]
+            public float[] pitchByLevel;
+        }
+
+        [Serializable]
+        public class MuffleTarget
+        {
+            [Tooltip("AudioSource ambience/musik yang diredam.")]
+            public AudioSource source;
+
+            [Tooltip("AudioLowPassFilter di objek yang sama dengan source.")]
+            public AudioLowPassFilter filter;
+
+            [NonSerialized] public float baseVolume;
+        }
+
         [Header("Stinger (sekali tiap sus naik)")]
         [Tooltip("AudioSource untuk SFX sekali bunyi. Play On Awake dimatikan.")]
         [SerializeField] private AudioSource sfxSource;
 
-        [Tooltip("Index 0 = saat naik ke 1/4, index 1 = ke 2/4, dst. Kalau kurang, klip terakhir dipakai.")]
+        [Tooltip("Index 0 = saat naik ke 1 bar, index 1 = ke 2 bar, dst. Kalau kurang, klip terakhir dipakai.")]
         [SerializeField] private AudioClip[] riseStingers;
 
         [Tooltip("Dibunyikan sekali saat bar penuh (sebelum layar game over).")]
@@ -33,29 +60,36 @@ namespace SusSystem
         [SerializeField, Range(0f, 1f)] private float stingerVolume = .9f;
         [SerializeField] private Vector2 pitchJitter = new Vector2(.97f, 1.03f);
 
-        [Header("Lapisan loop (naik tiap bar)")]
-        [Tooltip("AudioSource dengan klip detak jantung, centang Loop, Play On Awake dimatikan.")]
-        [SerializeField] private AudioSource heartbeatSource;
-        [SerializeField] private float[] heartbeatVolume = { 0f, 0f, .35f, .8f, 0f };
-        [SerializeField] private float[] heartbeatPitch = { 1f, 1f, 1f, 1.25f, 1f };
-
-        [Tooltip("AudioSource dengan klip bisikan, centang Loop, Play On Awake dimatikan.")]
-        [SerializeField] private AudioSource whisperSource;
-        [SerializeField] private float[] whisperVolume = { 0f, .10f, .30f, .45f, 0f };
+        [Header("Layer loop (naik tiap bar)")]
+        [SerializeField] private Layer[] layers;
 
         [Tooltip("Kecepatan fade volume (per detik).")]
         [SerializeField, Min(.01f)] private float fadeSpeed = .6f;
 
+        [Header("Meredam dunia (ambience + musik)")]
+        [SerializeField] private MuffleTarget[] muffleTargets;
+
+        [Tooltip("Frekuensi low-pass (Hz) per jumlah bar. 22000 = tidak diredam, makin kecil makin teredam.")]
+        [SerializeField] private float[] cutoffByLevel;
+
+        [Tooltip("Pengali volume ambience/musik per jumlah bar. 1 = normal.")]
+        [SerializeField] private float[] volumeScaleByLevel;
+
+        [Tooltip("Kecepatan perubahan low-pass (Hz per detik).")]
+        [SerializeField, Min(100f)] private float cutoffSpeed = 9000f;
+
         [Header("AudioMixer (opsional)")]
-        [Tooltip("Snapshot per jumlah bar (index 0..Max), mis. Calm, Sus1, Sus2, Sus3-Muffled, Maxed. " +
-                 "Dipakai untuk meredam ambience dan musik lewat low-pass. Kosong = dilewati.")]
+        [Tooltip("Snapshot per jumlah bar (index 0..Max). Kosong = dilewati.")]
         [SerializeField] private AudioMixerSnapshot[] snapshots;
         [SerializeField, Min(0f)] private float snapshotTransition = 1.5f;
 
+        private const float NoFilter = 22000f;
+
         private SusManager _manager;
-        private float _heartTarget;
-        private float _heartPitchTarget = 1f;
-        private float _whisperTarget;
+        private float[] _layerVolume;
+        private float[] _layerPitch;
+        private float _cutoffTarget = NoFilter;
+        private float _scaleTarget = 1f;
 
         private void Start()
         {
@@ -67,9 +101,22 @@ namespace SusSystem
                 return;
             }
 
+            int layerCount = layers != null ? layers.Length : 0;
+            _layerVolume = new float[layerCount];
+            _layerPitch = new float[layerCount];
+
+            if (muffleTargets != null)
+            {
+                for (int i = 0; i < muffleTargets.Length; i++)
+                {
+                    MuffleTarget target = muffleTargets[i];
+                    if (target != null && target.source != null) target.baseVolume = target.source.volume;
+                }
+            }
+
             _manager.Changed += OnChanged;
 
-            // Keadaan awal langsung tanpa stinger dan tanpa fade.
+            // Keadaan awal langsung, tanpa stinger dan tanpa fade.
             ApplyLevel(_manager.Current, _manager.Max, playStinger: false);
             SnapToTargets();
         }
@@ -84,8 +131,11 @@ namespace SusSystem
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            Drive(heartbeatSource, _heartTarget, dt, _heartPitchTarget);
-            Drive(whisperSource, _whisperTarget, dt, 0f);
+
+            if (layers != null)
+                for (int i = 0; i < layers.Length; i++) DriveLayer(i, dt);
+
+            DriveMuffle(dt);
         }
 
         // ---------- Menerapkan level ----------
@@ -94,14 +144,25 @@ namespace SusSystem
         {
             bool maxed = current >= max;
 
-            _heartTarget = maxed ? 0f : Pick(heartbeatVolume, current, 0f);
-            _heartPitchTarget = Pick(heartbeatPitch, current, 1f);
-            _whisperTarget = maxed ? 0f : Pick(whisperVolume, current, 0f);
+            if (layers != null)
+            {
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    Layer layer = layers[i];
+                    if (layer == null) continue;
+
+                    _layerVolume[i] = maxed ? 0f : Pick(layer.volumeByLevel, current, 0f);
+                    _layerPitch[i] = Pick(layer.pitchByLevel, current, 1f);
+                }
+            }
+
+            _cutoffTarget = Pick(cutoffByLevel, current, NoFilter);
+            _scaleTarget = Pick(volumeScaleByLevel, current, 1f);
 
             if (snapshots != null && snapshots.Length > 0)
             {
-                AudioMixerSnapshot snap = snapshots[Mathf.Clamp(current, 0, snapshots.Length - 1)];
-                if (snap != null) snap.TransitionTo(snapshotTransition);
+                AudioMixerSnapshot snapshot = snapshots[Mathf.Clamp(current, 0, snapshots.Length - 1)];
+                if (snapshot != null) snapshot.TransitionTo(snapshotTransition);
             }
 
             if (playStinger) PlayStinger(current, maxed);
@@ -118,37 +179,82 @@ namespace SusSystem
 
             if (clip == null) return;
 
-            sfxSource.pitch = maxed ? 1f : Random.Range(pitchJitter.x, pitchJitter.y);
+            sfxSource.pitch = maxed ? 1f : UnityEngine.Random.Range(pitchJitter.x, pitchJitter.y);
             sfxSource.PlayOneShot(clip, stingerVolume);
+        }
+
+        // ---------- Menggerakkan nilai ----------
+
+        private void DriveLayer(int index, float dt)
+        {
+            Layer layer = layers[index];
+            if (layer == null || layer.source == null) return;
+
+            AudioSource src = layer.source;
+            src.volume = Mathf.MoveTowards(src.volume, _layerVolume[index], fadeSpeed * dt);
+            src.pitch = Mathf.MoveTowards(src.pitch, _layerPitch[index], .5f * dt);
+
+            if (src.volume > 0f && !src.isPlaying) src.Play();
+            else if (src.volume <= 0f && _layerVolume[index] <= 0f && src.isPlaying) src.Stop();
+        }
+
+        private void DriveMuffle(float dt)
+        {
+            if (muffleTargets == null) return;
+
+            for (int i = 0; i < muffleTargets.Length; i++)
+            {
+                MuffleTarget target = muffleTargets[i];
+                if (target == null) continue;
+
+                if (target.filter != null)
+                {
+                    target.filter.cutoffFrequency =
+                        Mathf.MoveTowards(target.filter.cutoffFrequency, _cutoffTarget, cutoffSpeed * dt);
+
+                    // Filter dimatikan saat tidak meredam supaya tidak memakan CPU.
+                    target.filter.enabled = target.filter.cutoffFrequency < NoFilter - 100f
+                                            || _cutoffTarget < NoFilter - 100f;
+                }
+
+                if (target.source != null)
+                {
+                    target.source.volume = Mathf.MoveTowards(
+                        target.source.volume, target.baseVolume * _scaleTarget, fadeSpeed * dt);
+                }
+            }
         }
 
         private void SnapToTargets()
         {
-            SetImmediate(heartbeatSource, _heartTarget, _heartPitchTarget);
-            SetImmediate(whisperSource, _whisperTarget, 0f);
-        }
+            if (layers != null)
+            {
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    Layer layer = layers[i];
+                    if (layer == null || layer.source == null) continue;
 
-        // ---------- Helper ----------
+                    layer.source.volume = _layerVolume[i];
+                    layer.source.pitch = _layerPitch[i];
+                    if (_layerVolume[i] > 0f && !layer.source.isPlaying) layer.source.Play();
+                }
+            }
 
-        private void Drive(AudioSource src, float targetVolume, float dt, float targetPitch)
-        {
-            if (src == null) return;
+            if (muffleTargets == null) return;
 
-            src.volume = Mathf.MoveTowards(src.volume, targetVolume, fadeSpeed * dt);
-            if (targetPitch > 0f)
-                src.pitch = Mathf.MoveTowards(src.pitch, targetPitch, .5f * dt);
+            for (int i = 0; i < muffleTargets.Length; i++)
+            {
+                MuffleTarget target = muffleTargets[i];
+                if (target == null) continue;
 
-            if (src.volume > 0f && !src.isPlaying) src.Play();
-            else if (src.volume <= 0f && targetVolume <= 0f && src.isPlaying) src.Stop();
-        }
+                if (target.filter != null)
+                {
+                    target.filter.cutoffFrequency = _cutoffTarget;
+                    target.filter.enabled = _cutoffTarget < NoFilter - 100f;
+                }
 
-        private static void SetImmediate(AudioSource src, float volume, float pitch)
-        {
-            if (src == null) return;
-
-            src.volume = volume;
-            if (pitch > 0f) src.pitch = pitch;
-            if (volume > 0f && !src.isPlaying) src.Play();
+                if (target.source != null) target.source.volume = target.baseVolume * _scaleTarget;
+            }
         }
 
         private static float Pick(float[] values, int index, float fallback)

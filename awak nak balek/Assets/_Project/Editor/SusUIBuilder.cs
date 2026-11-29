@@ -13,7 +13,8 @@ namespace SusSystem.EditorTools
     ///   - SusSystem : SusManager (jumlah bar sesuai pilihan).
     ///   - SusCanvas : Canvas Overlay 1920x1080 + SusHud, berisi Row (kiri atas) -> Label, Bar1..BarN, Counter.
     ///                 Tiap BarN punya anak "Empty" dan "Filled", sudah tersambung ke SusHud.
-    ///   - GameOver  : EndingScreen, sudah tersambung ke SusManager > On Maxed (opsional).
+    ///   (Game over tidak dibuat di sini: SusManager > On Maxed disambungkan ke EndingSequence lewat
+    ///    Tools > Ending > Bangun Urutan Ending...)
     ///
     /// Setelah dibuat, ganti Image-nya dengan sprite-mu, ubah ukuran/posisi, atau hapus Row dan susun sendiri.
     /// Yang penting: objek "Filled" dan "Empty" tetap terdaftar di SusHud (Filled Objects / Empty Objects).
@@ -27,9 +28,6 @@ namespace SusSystem.EditorTools
         private Vector2 _margin = new Vector2(48f, 40f);
         private bool _createLabel = true;
         private bool _createCounter;
-        private bool _createGameOver = true;
-        private string _gameOverTitle = "Mereka mulai curiga.";
-        private string _gameOverMessage = "Terlalu banyak kecurigaan. Tidak ada lagi yang mau mempercayaimu.";
 
         private static readonly Color BorderColor = new Color(.96f, .94f, .90f, .85f);
         private static readonly Color EmptyColor = new Color(.05f, .05f, .06f, .70f);
@@ -58,16 +56,6 @@ namespace SusSystem.EditorTools
             EditorGUILayout.Space();
             _createLabel = EditorGUILayout.Toggle("Teks \"SUS\"", _createLabel);
             _createCounter = EditorGUILayout.Toggle("Teks penghitung (mis. 2/4)", _createCounter);
-            _createGameOver = EditorGUILayout.Toggle("Layar game over", _createGameOver);
-
-            if (_createGameOver)
-            {
-                EditorGUI.indentLevel++;
-                _gameOverTitle = EditorGUILayout.TextField("Judul", _gameOverTitle);
-                EditorGUILayout.LabelField("Pesan");
-                _gameOverMessage = EditorGUILayout.TextArea(_gameOverMessage, GUILayout.MinHeight(48f));
-                EditorGUI.indentLevel--;
-            }
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Buat di scene aktif", GUILayout.Height(32f)))
@@ -170,22 +158,6 @@ namespace SusSystem.EditorTools
             if (counter != null)
                 hudSo.FindProperty("counterLabel").objectReferenceValue = counter;
             hudSo.ApplyModifiedPropertiesWithoutUndo();
-
-            // 3) Game over (opsional): EndingScreen > Show disambungkan ke SusManager > On Maxed.
-            if (_createGameOver)
-            {
-                GameObject gameOverObject = new GameObject("GameOver");
-                Undo.RegisterCreatedObjectUndo(gameOverObject, "Buat Sus System");
-                EndingScreen ending = gameOverObject.AddComponent<EndingScreen>();
-
-                SerializedObject endingSo = new SerializedObject(ending);
-                endingSo.FindProperty("title").stringValue = _gameOverTitle;
-                endingSo.FindProperty("message").stringValue = _gameOverMessage;
-                endingSo.ApplyModifiedPropertiesWithoutUndo();
-
-                UnityEventTools.AddVoidPersistentListener(manager.OnMaxed, ending.Show);
-                EditorUtility.SetDirty(manager);
-            }
 
             Undo.CollapseUndoOperations(undoGroup);
             EditorSceneManager.MarkSceneDirty(managerObject.scene);

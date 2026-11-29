@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TD_NPC_OfficeBoy
   m_EditorClassIdentifier: 
   npcName: Cleaning (Dean)
-  maxTurns: 5
+  maxTurns: 6
   targetResonance: 5
   clueChance: 0.85
   moodPool:
@@ -33,7 +33,6 @@ MonoBehaviour:
   lockedDialogue: 
   rewardItems:
   - {fileID: 11400000, guid: 4b9393f2e8d59a14fb05d1fe2ab45859, type: 2}
-  - {fileID: 11400000, guid: ae09e6ffdf34f604ab61d13a6d86a9f1, type: 2}
   introDescription: 'Pel itu digesekkan ke kiri dan ke kanan, lalu ke kiri dan ke
     kanan lagi. Dia sedang menyenandungkan sebuah lagu yang tidak kamu kenal dengan
     cukup...layak untuk didengar. '

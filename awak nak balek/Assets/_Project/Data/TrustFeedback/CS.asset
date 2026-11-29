@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c88dbb8c7293d04ba84112ae1db4bb6, type: 3}
+  m_Name: CS
+  m_EditorClassIdentifier: 
+  entries:
+  - mood: 0
+    sprite: {fileID: 21300000, guid: 6ec00b1b70684d240b629de63d1c713f, type: 3}
+    worldWidth: 0.4
+    rotationMultiplier: 1
+    overshoot: 2.6
+    shake: 0
+    clips:
+    - {fileID: 8300000, guid: e909d05154ad3674d99cd90ec88c9796, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+  - mood: 1
+    sprite: {fileID: 21300000, guid: fb613173e98f58245844d5e1f1526089, type: 3}
+    worldWidth: 0.2
+    rotationMultiplier: 1
+    overshoot: 1.8
+    shake: 0
+    clips:
+    - {fileID: 8300000, guid: 12e91a644bb1e5549a63c3dcf004cc83, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+  - mood: 2
+    sprite: {fileID: 21300000, guid: c05f011c10217eb4588a07d77680a1c1, type: 3}
+    worldWidth: 0.2
+    rotationMultiplier: 0.35
+    overshoot: 1
+    shake: 0
+    clips:
+    - {fileID: 8300000, guid: f734e8ad06a91bf419fb3f3ce9ae26d5, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+  - mood: 3
+    sprite: {fileID: 21300000, guid: 5d813062efdbb604eaf5be3279bc025a, type: 3}
+    worldWidth: 0.2
+    rotationMultiplier: 1.2
+    overshoot: 2
+    shake: 0.04
+    clips:
+    - {fileID: 8300000, guid: 93aeb7b90fcc32f448e31b04cc4ab152, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}

@@ -15,4 +15,4 @@ MonoBehaviour:
   id: 
   displayName: Rempah
   description: Rempah untuk sang bartender.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2fd64cd43bc88b845b4d331b84406ec1, type: 3}
