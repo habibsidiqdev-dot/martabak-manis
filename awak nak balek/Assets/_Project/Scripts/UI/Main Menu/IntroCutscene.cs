@@ -43,7 +43,7 @@ public class IntroCutscene : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     [Header("Napas terengah")]
-    [Tooltip("AudioSource dengan klip napas, centang Loop. Jangan centang Play On Awake.")]
+    [Tooltip("AudioSource dengan klip napas. Loop akan dimatikan otomatis. Jangan centang Play On Awake.")]
     [SerializeField] private AudioSource breathSource;
     [SerializeField, Range(0f, 1f)] private float breathVolume = 0.8f;
     [Tooltip("Lama napas terengah sebelum MC mulai bicara.")]
@@ -200,7 +200,6 @@ public class IntroCutscene : MonoBehaviour
     {
         if (breathSource == null) return;
         breathSource.volume = 0f;
-        breathSource.loop = true;
         breathSource.Play();
     }
 

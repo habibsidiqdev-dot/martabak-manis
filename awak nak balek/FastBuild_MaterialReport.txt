@@ -1,0 +1,61 @@
+LAPORAN MATERIAL  (277 material, 12 shader)
+Makin banyak 'kombinasi keyword unik' pada satu shader, makin banyak varian yang harus dikompilasi.
+
+== Universal Render Pipeline/Lit  |  material: 249  |  kombinasi keyword unik: 7
+     x193  [(tanpa keyword)]
+     x32  [_NORMALMAP]
+     x10  [_EMISSION _NORMALMAP]
+     x7  [_EMISSION]
+     x4  [_ALPHAPREMULTIPLY_ON _SURFACE_TYPE_TRANSPARENT]
+     x2  [_METALLICSPECGLOSSMAP]
+     x1  [_METALLICSPECGLOSSMAP _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A]
+== GUI/Text Shader  |  material: 7  |  kombinasi keyword unik: 1
+     x7  [(tanpa keyword)]
+== TextMeshPro/Distance Field  |  material: 6  |  kombinasi keyword unik: 1
+     x6  [(tanpa keyword)]
+== Skybox/Procedural Skybox 2.0 Lite  |  material: 4  |  kombinasi keyword unik: 3
+     x2  [_ENABLECLOUDS_ON]
+     x1  [_ENABLECLOUDS_ON _ENABLEMOON_ON _ENABLESTARS_ON]
+     x1  [_ENABLECLOUDS_ON _ENABLESTARS_ON]
+== TextMeshPro/Mobile/Distance Field  |  material: 4  |  kombinasi keyword unik: 3
+     x2  [(tanpa keyword)]
+     x1  [OUTLINE_ON UNDERLAY_ON]
+     x1  [OUTLINE_ON]
+== UI/ResonanceRing  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== UI/SoftEdgeSprite  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== Custom/GlassURP  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== TextMeshPro/SRP/TMP_SDF-HDRP LIT  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== TextMeshPro/SRP/TMP_SDF-HDRP UNLIT  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== TextMeshPro/SRP/TMP_SDF-URP Lit  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+== TextMeshPro/SRP/TMP_SDF-URP Unlit  |  material: 1  |  kombinasi keyword unik: 1
+     x1  [(tanpa keyword)]
+
+== Material dengan shader BUKAN URP (biasanya pink / bikin kompilasi ekstra) ==
+   GUI/Text Shader  <-  Assets/_Project/Art/Font/AlegreyaSans-Bold.ttf
+   GUI/Text Shader  <-  Assets/_Project/Art/Font/AlegreyaSans-Medium.ttf
+   GUI/Text Shader  <-  Assets/_Project/Art/Font/AlegreyaSans-Regular.ttf
+   GUI/Text Shader  <-  Assets/_Project/Art/Font/Lato-Bold.ttf
+   GUI/Text Shader  <-  Assets/_Project/Art/Font/Lato-Regular.ttf
+   Custom/GlassURP  <-  Assets/Models/Custom_GlassURP.mat
+   Skybox/Procedural Skybox 2.0 Lite  <-  Assets/Procedural Skybox 2.0 Lite/Materials/Procedural Skybox 2.0 Lite (Day).mat
+   Skybox/Procedural Skybox 2.0 Lite  <-  Assets/Procedural Skybox 2.0 Lite/Materials/Procedural Skybox 2.0 Lite (Evening).mat
+   Skybox/Procedural Skybox 2.0 Lite  <-  Assets/Procedural Skybox 2.0 Lite/Materials/Procedural Skybox 2.0 Lite (Night).mat
+   Skybox/Procedural Skybox 2.0 Lite  <-  Assets/Procedural Skybox 2.0 Lite/Materials/Procedural Skybox 2.0 Lite (Space).mat
+
+== Folder dengan material terbanyak ==
+   69  Assets/Models
+   16  Assets/Models/Part2/Indoor_plants/source
+   14  Assets/Models/Part2/Indoor_plants/Materials
+   13  Assets/Models/Texture/Materials
+   12  Assets/_Project/Art/Font
+   11  Assets/Models/Part2/Sofa/Texture/Materials
+   8  Assets/Models/Kulkas
+   8  Assets/Models/Sink
+   6  Assets/_Project/Art/Materials
+   6  Assets/Models/Part2/Sofa_Chair/source

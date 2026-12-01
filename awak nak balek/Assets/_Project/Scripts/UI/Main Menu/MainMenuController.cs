@@ -60,6 +60,17 @@ public class MainMenuController : MonoBehaviour
     private PlayerLook _look;
     private CanvasGroup _menuGroup;
     private bool _started;
+    private bool _gameplayReached;
+    private bool _inGameSettings;
+
+    /// <summary>
+    /// true selama menu utama, transisi Start Game, dan intro cutscene (gameplay belum benar-benar mulai).
+    /// PauseMenuController memakainya supaya ESC tidak membuka pause di fase ini.
+    /// </summary>
+    public bool IsMenuPhase => !skipIntro && !_gameplayReached;
+
+    /// <summary>Dipanggil saat tombol Back di panel Settings ditekan ketika Settings dibuka dari pause (bukan dari menu utama).</summary>
+    public event System.Action InGameSettingsClosed;
 
     // ---------- Siklus hidup ----------
 
@@ -145,11 +156,43 @@ public class MainMenuController : MonoBehaviour
 
     public void BackToMenu()
     {
+        if (_inGameSettings)   // Settings dibuka dari pause: Back = tutup & lanjut main, bukan balik ke menu utama
+        {
+            CloseSettingsInGame();
+            return;
+        }
+
         if (_started) return;
         PlayerPrefs.Save();   // simpan setelan setiap keluar dari panel Settings
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (creditsPanel != null) creditsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
+    }
+
+    /// <summary>Buka panel Settings yang sama di tengah gameplay (dipanggil PauseMenuController).</summary>
+    public void OpenSettingsInGame()
+    {
+        if (settingsPanel == null)
+        {
+            Debug.LogWarning($"{name}: 'Settings Panel' kosong, pause tidak punya panel untuk dibuka.", this);
+            return;
+        }
+
+        _inGameSettings = true;
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+        settingsPanel.SetActive(true);
+    }
+
+    /// <summary>Tutup Settings yang dibuka dari pause. Aman dipanggil kalau Settings sedang tidak terbuka.</summary>
+    public void CloseSettingsInGame()
+    {
+        if (!_inGameSettings) return;
+        _inGameSettings = false;
+
+        PlayerPrefs.Save();   // simpan setelan setiap keluar dari panel Settings
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        InGameSettingsClosed?.Invoke();
     }
 
     public void QuitGame()
@@ -188,6 +231,7 @@ public class MainMenuController : MonoBehaviour
             if (_input != null) _input.SetGameplayEnabled(true);
         }
 
+        _gameplayReached = true;
         SetHudVisible(true);
     }
 
@@ -265,5 +309,10 @@ public class MainMenuController : MonoBehaviour
     private static void Wire(Button button, UnityEngine.Events.UnityAction action)
     {
         if (button != null) button.onClick.AddListener(action);
+    }
+
+    public void OpenYouTube()
+    {
+        Application.OpenURL("https://youtu.be/9s4F__Xtgwc?si=336gi4OdQzu4Dago"); 
     }
 }

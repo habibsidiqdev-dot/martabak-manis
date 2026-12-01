@@ -9,11 +9,11 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Prototype.unity
     guid: df6000700a6596b42946c50ecb7022b4
   - enabled: 1
-    path: Assets/_Project/Scenes/CreditsBad.unity
-    guid: 218e875f4ce3e9341a4c772d8f21b9ef
+    path: Assets/_Project/Scenes/GoodCredit.unity
+    guid: 47abbd10cd0341f4ea37e4259dae23cb
   - enabled: 1
-    path: Assets/_Project/Scenes/CreditsGood.unity
-    guid: 0bea4b4ddd00b1449824b948e2974889
+    path: Assets/_Project/Scenes/BadCredit.unity
+    guid: 6abae30d0b8ab65458d0770dabb8e4c9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3b6a1a8c4e514cb8ad1c3d39a1d8f711, type: 3}
   m_UseUCBPForAssetBundles: 0

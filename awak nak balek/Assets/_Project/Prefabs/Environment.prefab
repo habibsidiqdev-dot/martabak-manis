@@ -2115,7 +2115,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -3820,7 +3820,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -7745,7 +7745,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -21824,7 +21824,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -31690,7 +31690,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -38241,7 +38241,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -38536,7 +38536,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -44841,6 +44841,10 @@ PrefabInstance:
       propertyPath: m_Intensity
       value: 15.04
       objectReference: {fileID: 0}
+    - target: {fileID: -5370039112034212234, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -4754650706122236422, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.00019
@@ -44885,6 +44889,10 @@ PrefabInstance:
       propertyPath: m_Intensity
       value: 15.04
       objectReference: {fileID: 0}
+    - target: {fileID: -1546147589433445991, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
       propertyPath: m_Name
       value: Lamps
@@ -44920,6 +44928,10 @@ PrefabInstance:
     - target: {fileID: 4388509872301474853, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
       propertyPath: m_Intensity
       value: 15.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 4388509872301474853, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4713978999457117835, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
       propertyPath: m_LocalPosition.x
@@ -44976,6 +44988,10 @@ PrefabInstance:
     - target: {fileID: 8582139157910114505, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
       propertyPath: m_Intensity
       value: 15.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8582139157910114505, guid: c2e5da29c52f80f4f907398ceb795562, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
